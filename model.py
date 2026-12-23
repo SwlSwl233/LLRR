@@ -1,4 +1,3 @@
-"""LRR, LLRR, and LLRR-PWC from Algorithms 1–3."""
 import math
 
 import torch
@@ -7,8 +6,6 @@ from torch.nn import functional as F
 
 
 class SingularValueThreshold(torch.autograd.Function):
-    """Spectral derivative with finite limits for repeated singular values."""
-
     @staticmethod
     def forward(ctx, matrix, threshold):
         u, s, vh = torch.linalg.svd(matrix, full_matrices=False)
@@ -52,7 +49,6 @@ def inverse_softplus(value):
 
 
 def lrr_trace(a, y, lam, iterations, tolerance=0.0):
-    """Algorithm 1, with the usual stop when the iterate change is small."""
     step = 1 / torch.linalg.matrix_norm(a, ord=2).square()
     x = y.new_zeros((*y.shape[:-2], a.shape[1], y.shape[-1]))
     values = []
@@ -138,7 +134,6 @@ class Unrolled(nn.Module):
 
 @torch.no_grad()
 def theorem_trace(a, y, rank, operator_bound, noise_nuclear_bound, depth, nu):
-    """A specific W in Definition 5 and a conservative Appendix F schedule."""
     u, s, vh = torch.linalg.svd(a, full_matrices=False)
     keep = s > s.max() * max(a.shape) * torch.finfo(s.dtype).eps
     w = (1 - nu / 2) * vh[keep].mT @ (u[:, keep].mT / s[keep, None])
