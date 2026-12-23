@@ -1,4 +1,3 @@
-"""Train LLRR models and run synthetic recovery or image clustering experiments."""
 import argparse
 import json
 import math
@@ -134,8 +133,6 @@ def simulate(args, device, dtype):
         results[str(variance)] = {"log10_nmse": curves, "lrr_log10_nmse": baseline, "diagnostics": diagnostics}
         print(f"Finished variance {variance:g}", flush=True)
 
-    # A separate numerical check of the bound uses the finite test set to
-    # determine a uniform B_op and epsilon. Training does not use these bounds.
     if args.theorem:
         operator_bound = float(torch.linalg.matrix_norm(test_x, ord=2).max())
         variance = max(args.variance)
@@ -231,8 +228,6 @@ def cluster(args, device, dtype):
         raise ValueError("the selected dictionary contains only zeros")
     a = a / scale
     clean_blocks = clean_blocks / scale
-    # Each network application sees a whole feature matrix. Pad only the tail
-    # when stacking training blocks, and remove that padding before evaluation.
     training = torch.stack([F.pad(block, (0, args.columns - block.shape[-1]))
                             for block in clean_blocks.split(args.columns, dim=-1)])
     targets = None
