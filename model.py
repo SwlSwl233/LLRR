@@ -31,7 +31,6 @@ class SingularValueThreshold(torch.autograd.Function):
         rotation = (shrunk.unsqueeze(-1) + shrunk.unsqueeze(-2)) / total.clamp_min(tiny)
         ratio = (shrunk / s.clamp_min(tiny)).unsqueeze(-2)
         result = u @ (slope * symmetric + rotation * antisymmetric) @ vh
-        # Orthogonal complements for rectangular matrices.
         if grad.shape[-2] > grad.shape[-1]:
             result = result + ((grad @ v - u @ projected) * ratio) @ vh
         elif grad.shape[-1] > grad.shape[-2]:
